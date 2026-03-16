@@ -36,7 +36,7 @@ The reference implementation. Fully working and deployed on the assignment serve
 
 A port of the Java implementation to Go. Uses only the Go standard library.
 
-- See [`go-implementation-status.md`](./go-implementation-status.md) for the task breakdown and current progress
+- See [`weather-app-go/README.md`](./weather-app-go/README.md) for the task breakdown and current progress
 
 ---
 
