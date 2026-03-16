@@ -1,0 +1,39 @@
+# ─── Environment and secrets ─────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ─── Logs ────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── OS files ────────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+
+# ─── Editors ─────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# ─── Go (weather-app-go) ─────────────────────────────────────────────────────
+# Compiled binaries
+weather-app-go/weather-bot
+weather-app-go/*.exe
+
+# Test cache and coverage
+weather-app-go/coverage.out
+weather-app-go/coverage.html
+
+# ─── Java (weather-app-java) ─────────────────────────────────────────────────
+# Build output is covered by weather-app-java/.gitignore
+# JVM crash logs at repo root level
+hs_err_pid*
+replay_pid*

@@ -1,0 +1,14 @@
+services:
+  weather-bot-java:
+    build: .
+    image: weather-bot-java:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - zulip_stack
+
+networks:
+  zulip_stack:
+    external: true
+    name: zulip_default
