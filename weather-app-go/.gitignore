@@ -1,0 +1,28 @@
+# Binary
+weather-app-go
+weather-bot
+*.exe
+
+# Environment and secrets
+.env
+.env.local
+
+# Test output
+coverage.out
+coverage.html
+
+# Go workspace
+go.work
+go.work.sum
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
