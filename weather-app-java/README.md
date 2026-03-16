@@ -1,116 +1,116 @@
 # weather-app-java
 
-Java implementation of assignment items 5 and 6.
+A weather bot that integrates with [OpenWeatherMap](https://openweathermap.org/) and [Zulip](https://zulip.com/). Runs inside Docker.
 
-It does this:
+## What it does
 
-- reads forecast data from OpenWeather
-- posts the forecast to Zulip stream `weather`, topic `forecast`
-- runs on a configurable interval
-- runs inside Docker
-- includes a Docker Compose file
+The bot supports two independent modes that can run together or separately:
 
-## Project Files
+**Scheduled publishing** — fetches a weather forecast for a configured city and posts it to a Zulip stream on a fixed interval.
 
-Main source files:
+**Interactive mode** — listens for messages in a Zulip stream. When a user posts a city name, the bot replies in the same topic with the forecast for that city.
 
-- [`Config.java`](/Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/src/main/java/com/weatherbot/Config.java)
-- [`OpenWeatherClient.java`](/Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/src/main/java/com/weatherbot/OpenWeatherClient.java)
-- [`ZulipClient.java`](/Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/src/main/java/com/weatherbot/ZulipClient.java)
-- [`WeatherPublisher.java`](/Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/src/main/java/com/weatherbot/WeatherPublisher.java)
-- [`Main.java`](/Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/src/main/java/com/weatherbot/Main.java)
+---
 
-Runtime files:
+## Requirements
 
-- [`Dockerfile`](/Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/Dockerfile)
-- [`docker-compose.yml`](/Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/docker-compose.yml)
-- [`.env.example`](/Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/.env.example)
+- Docker and Docker Compose
+- Zulip already running with a `zulip_default` Docker network available
+- An OpenWeatherMap API key
+- A Zulip bot email and API key
 
-## Environment Variables
+---
 
-The app reads:
+## Configuration
 
-```text
-OPENWEATHER_API_KEY
-WEATHER_LOCATION
-PUBLISH_INTERVAL_SECONDS
-ENABLE_SCHEDULED_PUBLISHING
-ENABLE_INTERACTIVE_MODE
-ZULIP_URL
-ZULIP_ALLOW_INSECURE_TLS
-ZULIP_HOST_HEADER
-ZULIP_BOT_EMAIL
-ZULIP_BOT_API_KEY
-ZULIP_STREAM
-ZULIP_TOPIC
-```
-
-Meaning:
-
-- `OPENWEATHER_API_KEY`: OpenWeather API key
-- `WEATHER_LOCATION`: city name, for example `Montreal`
-- `PUBLISH_INTERVAL_SECONDS`: how often to post
-- `ENABLE_SCHEDULED_PUBLISHING`: `true` to keep periodic forecast publishing enabled
-- `ENABLE_INTERACTIVE_MODE`: `true` to listen for stream messages and reply with forecasts for requested locations
-- `ZULIP_URL`: base URL used by the container to reach Zulip
-- `ZULIP_ALLOW_INSECURE_TLS`: `true` when Zulip uses a self-signed cert
-- `ZULIP_HOST_HEADER`: required because Zulip is configured for `192.0.2.10`
-- `ZULIP_BOT_EMAIL`: Zulip posting identity
-- `ZULIP_BOT_API_KEY`: API key for that identity
-- `ZULIP_STREAM`: stream name
-- `ZULIP_TOPIC`: topic name
-
-## Working Server Configuration
-
-For the current assignment server, the working `.env` was:
-
-```text
-OPENWEATHER_API_KEY=replace-with-openweather-api-key
-WEATHER_LOCATION=Montreal
-PUBLISH_INTERVAL_SECONDS=300
-ENABLE_SCHEDULED_PUBLISHING=true
-ENABLE_INTERACTIVE_MODE=false
-ZULIP_URL=https://zulip
-ZULIP_ALLOW_INSECURE_TLS=true
-ZULIP_HOST_HEADER=192.0.2.10
-ZULIP_BOT_EMAIL=weather-bot@example.com
-ZULIP_BOT_API_KEY=replace-with-zulip-bot-api-key
-ZULIP_STREAM=weather
-ZULIP_TOPIC=forecast
-JAVA_TOOL_OPTIONS=-Dsun.net.http.allowRestrictedHeaders=true
-```
-
-Notes:
-
-- `https://zulip` uses the internal Docker network
-- `ZULIP_ALLOW_INSECURE_TLS=true` is required for the self-signed cert
-- `ZULIP_HOST_HEADER=192.0.2.10` is required because Zulip rejects requests with the wrong host
-- `JAVA_TOOL_OPTIONS=-Dsun.net.http.allowRestrictedHeaders=true` is required so Java can send the `Host` header
-- Use `ENABLE_SCHEDULED_PUBLISHING=false` and `ENABLE_INTERACTIVE_MODE=true` for the interactive-only stretch goal
-- Use both flags as `true` if you want scheduled publishing and interactive replies at the same time
-
-## Deploy on the Server
-
-### 1. Copy the project
-
-From your laptop:
+The app is configured entirely via environment variables. Copy `.env.example` to `.env` and fill in the values:
 
 ```bash
-rsync -av --exclude target --exclude .idea /Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/ deploy@192.0.2.10:~/weather-deployment-example/weather-app-java/
+cp .env.example .env
 ```
 
-### 2. Create `.env`
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `OPENWEATHER_API_KEY` | Yes | OpenWeatherMap API key |
+| `WEATHER_LOCATION` | Yes | Default city for scheduled publishing (e.g. `Montreal`) |
+| `PUBLISH_INTERVAL_SECONDS` | Yes | How often the scheduled forecast posts (e.g. `300` for 5 minutes) |
+| `ENABLE_SCHEDULED_PUBLISHING` | Yes | `true` to enable periodic forecast posts |
+| `ENABLE_INTERACTIVE_MODE` | Yes | `true` to enable message-driven weather replies |
+| `ZULIP_URL` | Yes | Base URL the container uses to reach Zulip (e.g. `https://zulip`) |
+| `ZULIP_ALLOW_INSECURE_TLS` | No | Set `true` when Zulip uses a self-signed certificate |
+| `ZULIP_HOST_HEADER` | No | Overrides the HTTP `Host` header (required when Zulip rejects requests with the wrong host) |
+| `ZULIP_BOT_EMAIL` | Yes | Email of the Zulip bot |
+| `ZULIP_BOT_API_KEY` | Yes | API key for the Zulip bot |
+| `ZULIP_STREAM` | Yes | Zulip stream the bot reads from and posts to |
+| `ZULIP_TOPIC` | Yes | Topic used for scheduled posts |
+| `JAVA_TOOL_OPTIONS` | No | Set to `-Dsun.net.http.allowRestrictedHeaders=true` when the bot needs to send the `Host` header |
 
-On the server:
+### Mode combinations
+
+| Goal | Settings |
+|------|----------|
+| Scheduled posts only | `ENABLE_SCHEDULED_PUBLISHING=true`, `ENABLE_INTERACTIVE_MODE=false` |
+| Interactive replies only | `ENABLE_SCHEDULED_PUBLISHING=false`, `ENABLE_INTERACTIVE_MODE=true` |
+| Both at the same time | `ENABLE_SCHEDULED_PUBLISHING=true`, `ENABLE_INTERACTIVE_MODE=true` |
+
+---
+
+## Running
+
+### Start
 
 ```bash
+docker compose up -d --build
+```
+
+### Check logs
+
+```bash
+docker compose logs -f weather-bot-java
+```
+
+A successful scheduled post looks like:
+
+```
+INFO: Published weather update successfully
+```
+
+### Stop
+
+```bash
+docker compose down
+```
+
+### Restart after `.env` changes
+
+```bash
+docker compose down && docker compose up -d --build
+```
+
+---
+
+## Deploy to the assignment server
+
+### 1. Copy the project to the server
+
+From your local machine:
+
+```bash
+rsync -av --exclude target --exclude .idea \
+  weather-app-java/ deploy@192.0.2.10:~/weather-deployment-example/weather-app-java/
+```
+
+### 2. Create `.env` on the server
+
+```bash
+ssh deploy@192.0.2.10
 cd ~/weather-deployment-example/weather-app-java
 cat > .env <<'EOF'
 OPENWEATHER_API_KEY=replace-with-openweather-api-key
 WEATHER_LOCATION=Montreal
 PUBLISH_INTERVAL_SECONDS=300
 ENABLE_SCHEDULED_PUBLISHING=true
-ENABLE_INTERACTIVE_MODE=false
+ENABLE_INTERACTIVE_MODE=true
 ZULIP_URL=https://zulip
 ZULIP_ALLOW_INSECURE_TLS=true
 ZULIP_HOST_HEADER=192.0.2.10
@@ -122,42 +122,21 @@ JAVA_TOOL_OPTIONS=-Dsun.net.http.allowRestrictedHeaders=true
 EOF
 ```
 
-For the stretch-goal interactive mode on the server, change these values in `.env`:
-
-```text
-ENABLE_SCHEDULED_PUBLISHING=false
-ENABLE_INTERACTIVE_MODE=true
-```
-
-Or keep both behaviors enabled:
-
-```text
-ENABLE_SCHEDULED_PUBLISHING=true
-ENABLE_INTERACTIVE_MODE=true
-```
-
-### 3. Run the Java app in Docker
+### 3. Build and start
 
 ```bash
-cd ~/weather-deployment-example/weather-app-java
 docker compose up -d --build
 ```
 
-### 4. Check logs
+---
 
-```bash
-docker compose logs -f weather-bot-java
-```
+## Verify the bot is working
 
-Success looks like:
+Run both checks from the server.
 
-```text
-INFO: Published weather update successfully
-```
+### Check scheduled posts
 
-## Verify the Posted Message
-
-Run this on the server:
+Wait up to 5 minutes (the configured interval), then query the last 10 messages in the `weather` stream:
 
 ```bash
 curl -k -u "weather-bot@example.com:replace-with-zulip-bot-api-key" \
@@ -165,45 +144,30 @@ curl -k -u "weather-bot@example.com:replace-with-zulip-bot-api-key" \
   "https://localhost/api/v1/messages?anchor=newest&num_before=10&num_after=0&narrow=%5B%7B%22operator%22%3A%22stream%22%2C%22operand%22%3A%22weather%22%7D%2C%7B%22operator%22%3A%22topic%22%2C%22operand%22%3A%22forecast%22%7D%5D"
 ```
 
-Expected:
+Expected: a message from the bot with a forecast for Montreal.
 
-- one manual `curl` test message
-- one `Java` message with the weather forecast
+### Trigger an interactive reply
 
-## Docker Compose
-
-This project includes:
-
-- [`docker-compose.yml`](/Users/viniciuscarvalho/dev/repos/weather-app/weather-app-java/docker-compose.yml)
-
-It expects:
-
-- Zulip already running from the official Docker Compose setup
-- Docker network `zulip_default` already created by Zulip
-- a real `.env` file in this directory
-
-Start:
+Post a city name as a different user:
 
 ```bash
-docker compose up -d --build
+curl -k -u "tester@example.com:replace-with-test-user-api-key" \
+  -H "Host: 192.0.2.10" \
+  -X POST "https://localhost/api/v1/messages" \
+  --data-urlencode "type=stream" \
+  --data-urlencode "to=weather" \
+  --data-urlencode "topic=forecast" \
+  --data-urlencode "content=Toronto"
 ```
 
-Stop:
+Then re-run the query from the previous step. Expected: a reply from the bot with the forecast for Toronto.
 
-```bash
-docker compose down
-```
+---
 
-## Local Packaging
-
-If you want to build locally:
+## Build locally (without Docker)
 
 ```bash
 mvn -q -DskipTests package
 ```
 
-The app produces:
-
-```text
-target/weather-app-java-1.0-SNAPSHOT.jar
-```
+Output: `target/weather-app-java-1.0-SNAPSHOT.jar`
