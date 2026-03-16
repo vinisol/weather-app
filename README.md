@@ -55,3 +55,12 @@ Both implementations target the same server and Zulip instance:
 ## Configuration
 
 Both implementations share the same environment variable format. See [`weather-app-java/.env.example`](./weather-app-java/.env.example) for the full list of variables.
+
+---
+
+## Assignment
+
+| Document | Description |
+|----------|-------------|
+| [`test-instructions.md`](./test-instructions.md) | Original assignment brief from the interviewers, including requirements and stretch goals |
+| [`weather-assignment-submission.md`](./weather-assignment-submission.md) | Implementation notes covering what was built, the architecture, the live environment, and how to verify the bot is working |
