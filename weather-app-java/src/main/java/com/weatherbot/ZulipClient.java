@@ -41,7 +41,7 @@ public final class ZulipClient implements InteractiveMessageClient {
                 + "&topic=" + encode(topic)
                 + "&content=" + encode(content);
 
-        HttpURLConnection connection = openAuthenticatedConnection(config, "/api/v1/messages", "POST", DEFAULT_READ_TIMEOUT_MS);
+        HttpURLConnection connection = connect(config, "/api/v1/messages", "POST", DEFAULT_READ_TIMEOUT_MS);
         connection.setDoOutput(true);
         connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
 
@@ -61,7 +61,7 @@ public final class ZulipClient implements InteractiveMessageClient {
         String form = "event_types=" + encode("[\"message\"]")
                 + "&all_public_streams=true";
 
-        HttpURLConnection connection = openAuthenticatedConnection(config, "/api/v1/register", "POST", DEFAULT_READ_TIMEOUT_MS);
+        HttpURLConnection connection = connect(config, "/api/v1/register", "POST", DEFAULT_READ_TIMEOUT_MS);
         connection.setDoOutput(true);
         connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
 
@@ -82,7 +82,7 @@ public final class ZulipClient implements InteractiveMessageClient {
     @Override
     public EventBatch getEvents(Config config, String queueId, long lastEventId, int readTimeoutSeconds) throws IOException {
         String path = "/api/v1/events?queue_id=" + encode(queueId) + "&last_event_id=" + lastEventId;
-        HttpURLConnection connection = openAuthenticatedConnection(config, path, "GET", readTimeoutSeconds * 1_000);
+        HttpURLConnection connection = connect(config, path, "GET", readTimeoutSeconds * 1_000);
 
         int statusCode = connection.getResponseCode();
         String responseBody = readResponseBody(connection);
@@ -100,8 +100,8 @@ public final class ZulipClient implements InteractiveMessageClient {
     }
 
     @Override
-    public String fetchOwnSenderEmail(Config config) throws IOException {
-        HttpURLConnection connection = openAuthenticatedConnection(config, "/api/v1/users/me", "GET", DEFAULT_READ_TIMEOUT_MS);
+    public String fetchBotEmail(Config config) throws IOException {
+        HttpURLConnection connection = connect(config, "/api/v1/users/me", "GET", DEFAULT_READ_TIMEOUT_MS);
 
         int statusCode = connection.getResponseCode();
         String responseBody = readResponseBody(connection);
@@ -116,7 +116,7 @@ public final class ZulipClient implements InteractiveMessageClient {
         return response.email();
     }
 
-    private HttpURLConnection openAuthenticatedConnection(Config config, String path, String method, int readTimeoutMs) throws IOException {
+    private HttpURLConnection connect(Config config, String path, String method, int readTimeoutMs) throws IOException {
         HttpURLConnection connection = openConnection(config, path);
         connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
         connection.setReadTimeout(readTimeoutMs);
@@ -146,7 +146,7 @@ public final class ZulipClient implements InteractiveMessageClient {
         }
 
         try {
-            TrustManager[] trustAllManagers = new TrustManager[]{
+            TrustManager[] managers = new TrustManager[]{
                     new X509TrustManager() {
                         @Override
                         public java.security.cert.X509Certificate[] getAcceptedIssuers() {
@@ -162,11 +162,11 @@ public final class ZulipClient implements InteractiveMessageClient {
             };
 
             SSLContext sslContext = SSLContext.getInstance("TLS");
-            sslContext.init(null, trustAllManagers, new SecureRandom());
-            HostnameVerifier trustAllHostnames = (hostname, session) -> true;
+            sslContext.init(null, managers, new SecureRandom());
+            HostnameVerifier verifier = (hostname, session) -> true;
 
             httpsConnection.setSSLSocketFactory(sslContext.getSocketFactory());
-            httpsConnection.setHostnameVerifier(trustAllHostnames);
+            httpsConnection.setHostnameVerifier(verifier);
             return httpsConnection;
         } catch (GeneralSecurityException exception) {
             throw new IllegalStateException("Unable to create insecure TLS client", exception);

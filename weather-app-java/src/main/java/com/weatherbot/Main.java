@@ -33,7 +33,6 @@ public final class Main {
             return;
         }
 
-        // The non-daemon interactive listener thread keeps the JVM alive.
     }
 
     private static void runScheduledPublisher(Config config, WeatherPublisher publisher) throws InterruptedException {
@@ -46,11 +45,11 @@ public final class Main {
                 LOGGER.log(Level.SEVERE, "Failed to publish weather update", exception);
             }
 
-            sleepUntilNextRun(config.publishInterval(), startedAt);
+            sleep(config.publishInterval(), startedAt);
         }
     }
 
-    private static void sleepUntilNextRun(Duration interval, Instant startedAt) throws InterruptedException {
+    private static void sleep(Duration interval, Instant startedAt) throws InterruptedException {
         Duration elapsed = Duration.between(startedAt, Instant.now());
         Duration sleepDuration = elapsed.compareTo(interval) >= 0 ? Duration.ZERO : interval.minus(elapsed);
         Thread.sleep(sleepDuration.toMillis());

@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class InteractiveWeatherResponderTest {
     private Config config;
-    private RecordingMessageClient messageClient;
+    private FakeMessageClient messageClient;
     private WeatherPublisher weatherPublisher;
-    private RecordingForecastProvider forecastProvider;
+    private FakeForecastProvider forecastProvider;
     private InteractiveWeatherResponder responder;
 
     @BeforeEach
@@ -31,15 +31,15 @@ class InteractiveWeatherResponderTest {
                 "weather",
                 "forecast"
         );
-        messageClient = new RecordingMessageClient();
-        forecastProvider = new RecordingForecastProvider();
+        messageClient = new FakeMessageClient();
+        forecastProvider = new FakeForecastProvider();
         weatherPublisher = new WeatherPublisher(forecastProvider, messageClient);
         responder = new InteractiveWeatherResponder(config, messageClient, weatherPublisher);
         messageClient.ownSenderEmail = "user10@example.com";
     }
 
     @Test
-    void publishesForecastForValidStreamMessage() {
+    void publishesForecastOnValidMessage() {
         forecastProvider.forecastForLocation = "Forecast for Toronto";
 
         responder.handleMessage(new ZulipMessage(
@@ -59,7 +59,7 @@ class InteractiveWeatherResponderTest {
     }
 
     @Test
-    void usesDefaultTopicWhenMessageSubjectIsBlank() {
+    void fallsBackToDefaultTopic() {
         forecastProvider.forecastForLocation = "Forecast for Quebec";
 
         responder.handleMessage(new ZulipMessage(
@@ -75,7 +75,7 @@ class InteractiveWeatherResponderTest {
     }
 
     @Test
-    void sendsFailureReplyWhenForecastLookupFails() {
+    void sendsFailureReplyOnError() {
         forecastProvider.failure = new IOException("boom");
 
         responder.handleMessage(new ZulipMessage(
@@ -93,7 +93,7 @@ class InteractiveWeatherResponderTest {
     }
 
     @Test
-    void ignoresMessagesOutsideConfiguredStream() {
+    void ignoresWrongStream() {
         responder.handleMessage(new ZulipMessage(
                 4L,
                 "stream",
@@ -108,7 +108,7 @@ class InteractiveWeatherResponderTest {
     }
 
     @Test
-    void ignoresMessagesSentByTheBotItself() {
+    void ignoresOwnMessages() {
         responder.handleMessage(new ZulipMessage(
                 5L,
                 "stream",
@@ -123,7 +123,7 @@ class InteractiveWeatherResponderTest {
     }
 
     @Test
-    void ignoresMessagesSentByBotWithFetchedEmail() {
+    void ignoresFetchedBotEmail() {
         responder.handleMessage(new ZulipMessage(
                 6L,
                 "stream",
@@ -153,7 +153,7 @@ class InteractiveWeatherResponderTest {
     }
 
     @Test
-    void ignoresMessagesThatAreBlankAfterHtmlStripping() {
+    void ignoresBlankAfterHtmlStrip() {
         responder.handleMessage(new ZulipMessage(
                 9L,
                 "stream",
@@ -168,7 +168,7 @@ class InteractiveWeatherResponderTest {
     }
 
     @Test
-    void stripsHtmlFromInteractiveMessageContent() {
+    void stripsHtmlContent() {
         forecastProvider.forecastForLocation = "Forecast for Toronto";
 
         responder.handleMessage(new ZulipMessage(
@@ -183,7 +183,7 @@ class InteractiveWeatherResponderTest {
         assertEquals("Toronto", forecastProvider.lastLocation);
     }
 
-    private static final class RecordingForecastProvider implements ForecastProvider {
+    private static final class FakeForecastProvider implements ForecastProvider {
         private String forecastForLocation;
         private String lastLocation;
         private String lastApiKey;
@@ -205,7 +205,7 @@ class InteractiveWeatherResponderTest {
         }
     }
 
-    private static final class RecordingMessageClient implements InteractiveMessageClient {
+    private static final class FakeMessageClient implements InteractiveMessageClient {
         private String lastStream;
         private String lastTopic;
         private String lastContent;
@@ -224,7 +224,7 @@ class InteractiveWeatherResponderTest {
         }
 
         @Override
-        public String fetchOwnSenderEmail(Config config) {
+        public String fetchBotEmail(Config config) {
             return ownSenderEmail;
         }
 

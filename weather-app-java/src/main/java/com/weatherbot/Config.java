@@ -25,7 +25,7 @@ public record Config(
     static Config fromMap(Map<String, String> environment) {
         String apiKey = require(environment, "OPENWEATHER_API_KEY");
         String location = getenvOrDefault(environment, "WEATHER_LOCATION", "Montreal");
-        Duration interval = Duration.ofSeconds(parsePositiveLong(getenvOrDefault(environment, "PUBLISH_INTERVAL_SECONDS", "300")));
+        Duration interval = Duration.ofSeconds(parseInterval(getenvOrDefault(environment, "PUBLISH_INTERVAL_SECONDS", "300")));
         boolean scheduledPublishingEnabled = Boolean.parseBoolean(getenvOrDefault(environment, "ENABLE_SCHEDULED_PUBLISHING", "true"));
         boolean interactiveModeEnabled = Boolean.parseBoolean(getenvOrDefault(environment, "ENABLE_INTERACTIVE_MODE", "false"));
         String zulipUrl = require(environment, "ZULIP_URL");
@@ -65,7 +65,7 @@ public record Config(
         return value == null || value.isBlank() ? defaultValue : value;
     }
 
-    private static long parsePositiveLong(String rawValue) {
+    private static long parseInterval(String rawValue) {
         long value;
         try {
             value = Long.parseLong(rawValue.trim());

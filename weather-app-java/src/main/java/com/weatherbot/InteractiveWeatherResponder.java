@@ -29,7 +29,7 @@ public final class InteractiveWeatherResponder implements Runnable {
     }
 
     private void listenForMessages() throws Exception {
-        String selfEmail = messageClient.fetchOwnSenderEmail(config);
+        String selfEmail = messageClient.fetchBotEmail(config);
         EventQueueRegistration registration = messageClient.registerMessageQueue(config);
         long lastEventId = registration.lastEventId();
         int readTimeoutSeconds = Math.max(registration.longPollTimeoutSeconds(), 90);

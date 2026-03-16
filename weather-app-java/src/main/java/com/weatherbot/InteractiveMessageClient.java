@@ -3,7 +3,7 @@ package com.weatherbot;
 import java.io.IOException;
 
 public interface InteractiveMessageClient extends StreamMessageSender {
-    String fetchOwnSenderEmail(Config config) throws IOException;
+    String fetchBotEmail(Config config) throws IOException;
 
     EventQueueRegistration registerMessageQueue(Config config) throws IOException;
 

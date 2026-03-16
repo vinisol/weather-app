@@ -98,7 +98,7 @@ public final class OpenWeatherClient implements ForecastProvider {
             throw new IOException("OpenWeather response is missing expected fields");
         }
         boolean hasUsableEntry = weather.list() != null
-                && Arrays.stream(weather.list()).anyMatch(OpenWeatherClient::hasRequiredEntryFields);
+                && Arrays.stream(weather.list()).anyMatch(OpenWeatherClient::isValid);
         if (!hasUsableEntry) {
             throw new IOException("OpenWeather response is missing expected fields");
         }
@@ -106,14 +106,14 @@ public final class OpenWeatherClient implements ForecastProvider {
 
     private static String formatForecast(WeatherResponse weather) {
         String entries = Arrays.stream(weather.list())
-                .filter(OpenWeatherClient::hasRequiredEntryFields)
+                .filter(OpenWeatherClient::isValid)
                 .map(OpenWeatherClient::formatEntry)
                 .collect(Collectors.joining("; "));
 
         return String.format(Locale.ROOT, "Forecast for %s: %s", weather.city().name(), entries);
     }
 
-    private static boolean hasRequiredEntryFields(ForecastEntry entry) {
+    private static boolean isValid(ForecastEntry entry) {
         return entry != null && entry.dtTxt() != null && entry.main() != null;
     }
 

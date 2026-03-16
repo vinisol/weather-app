@@ -10,10 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class WeatherPublisherTest {
     @Test
-    void publishOnceUsesConfiguredLocationAndDefaultDestination() throws IOException, InterruptedException {
-        RecordingForecastProvider forecastProvider = new RecordingForecastProvider();
+    void publishOnceWithConfigLocation() throws IOException, InterruptedException {
+        FakeForecastProvider forecastProvider = new FakeForecastProvider();
         forecastProvider.forecastForConfig = "Forecast for Montreal";
-        RecordingMessageSender messageSender = new RecordingMessageSender();
+        FakeMessageSender messageSender = new FakeMessageSender();
         WeatherPublisher publisher = new WeatherPublisher(forecastProvider, messageSender);
 
         Config config = config();
@@ -26,10 +26,10 @@ class WeatherPublisherTest {
     }
 
     @Test
-    void publishForecastForLocationUsesProvidedTopic() throws IOException, InterruptedException {
-        RecordingForecastProvider forecastProvider = new RecordingForecastProvider();
+    void publishForecastUsesProvidedTopic() throws IOException, InterruptedException {
+        FakeForecastProvider forecastProvider = new FakeForecastProvider();
         forecastProvider.forecastForLocation = "Forecast for Toronto";
-        RecordingMessageSender messageSender = new RecordingMessageSender();
+        FakeMessageSender messageSender = new FakeMessageSender();
         WeatherPublisher publisher = new WeatherPublisher(forecastProvider, messageSender);
 
         Config config = config();
@@ -59,7 +59,7 @@ class WeatherPublisherTest {
         );
     }
 
-    private static final class RecordingForecastProvider implements ForecastProvider {
+    private static final class FakeForecastProvider implements ForecastProvider {
         private Config lastConfig;
         private String lastLocation;
         private String lastApiKey;
@@ -80,7 +80,7 @@ class WeatherPublisherTest {
         }
     }
 
-    private static final class RecordingMessageSender implements StreamMessageSender {
+    private static final class FakeMessageSender implements StreamMessageSender {
         private String lastStream;
         private String lastTopic;
         private String lastContent;
