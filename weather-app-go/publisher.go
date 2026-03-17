@@ -36,29 +36,27 @@ func (p *Publisher) publishForecast(cfg *Config, location, topic string) error {
 	return p.sender.SendTo(cfg, cfg.ZulipStream, topic, msg)
 }
 
-// runScheduled publishes on a fixed interval until ctx is cancelled.
-// It publishes immediately on start, then waits for the remainder of each
-// interval before publishing again — mirroring the Java elapsed-time approach.
+// runScheduled publishes immediately, then repeats on a fixed interval until
+// ctx is cancelled.
 func (p *Publisher) runScheduled(ctx context.Context, cfg *Config) {
-	for {
-		start := time.Now()
-
+	publish := func() {
 		if err := p.publishOnce(cfg); err != nil {
 			log.Printf("publish error: %v", err)
 		} else {
 			log.Println("published weather update")
 		}
+	}
 
-		elapsed := time.Since(start)
-		wait := cfg.PublishInterval - elapsed
-		if wait < 0 {
-			wait = 0
-		}
+	publish()
+	ticker := time.NewTicker(cfg.PublishInterval)
+	defer ticker.Stop()
 
+	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(wait):
+		case <-ticker.C:
+			publish()
 		}
 	}
 }

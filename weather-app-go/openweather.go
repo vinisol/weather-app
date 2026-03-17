@@ -80,24 +80,20 @@ func parseForecast(data []byte) (string, error) {
 		return "", fmt.Errorf("OpenWeather response is missing expected fields")
 	}
 
-	var valid []forecastEntry
+	var parts []string
 	for _, e := range wr.List {
-		if e.DtTxt != "" && e.Main != nil {
-			valid = append(valid, e)
+		if e.DtTxt == "" || e.Main == nil {
+			continue
 		}
-	}
-
-	if len(valid) == 0 {
-		return "", fmt.Errorf("OpenWeather response is missing expected fields")
-	}
-
-	parts := make([]string, len(valid))
-	for i, e := range valid {
 		desc := "no description"
 		if len(e.Weather) > 0 {
 			desc = e.Weather[0].Description
 		}
-		parts[i] = fmt.Sprintf("%s %.1f C %s", e.DtTxt, e.Main.Temp, desc)
+		parts = append(parts, fmt.Sprintf("%s %.1f C %s", e.DtTxt, e.Main.Temp, desc))
+	}
+
+	if len(parts) == 0 {
+		return "", fmt.Errorf("OpenWeather response is missing expected fields")
 	}
 
 	return fmt.Sprintf("Forecast for %s: %s", wr.City.Name, strings.Join(parts, "; ")), nil

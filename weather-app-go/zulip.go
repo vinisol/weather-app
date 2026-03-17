@@ -86,7 +86,8 @@ func (c *ZulipClient) SendTo(cfg *Config, stream, topic, content string) error {
 		"&to=" + url.QueryEscape(stream) +
 		"&topic=" + url.QueryEscape(topic) +
 		"&content=" + url.QueryEscape(content)
-	return c.post(cfg, "/api/v1/messages", form)
+	_, err := c.postBody(cfg, "/api/v1/messages", form)
+	return err
 }
 
 func (c *ZulipClient) FetchBotEmail(cfg *Config) (string, error) {
@@ -145,12 +146,6 @@ func (c *ZulipClient) GetEvents(cfg *Config, queueID string, lastEventID int64, 
 		}
 	}
 	return EventBatch{Events: resp.Events, LastEventID: newestID}, nil
-}
-
-// post sends a form-encoded POST and discards the response body on success.
-func (c *ZulipClient) post(cfg *Config, path, formBody string) error {
-	_, err := c.postBody(cfg, path, formBody)
-	return err
 }
 
 // postBody sends a form-encoded POST and returns the response body on success.
