@@ -24,12 +24,15 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	zulipClient := newZulipClient(cfg.ZulipAllowInsecureTLS)
+	pub := newPublisher(newOpenWeatherClient(), zulipClient)
+
 	if cfg.InteractiveModeEnabled {
-		// TODO (task 6): go newResponder(cfg, ...).run(ctx)
+		// TODO (task 6): go newResponder(cfg, zulipClient, pub).run(ctx)
 	}
 
 	if cfg.ScheduledPublishingEnabled {
-		// TODO (task 3): newPublisher(...).runScheduled(ctx, cfg)
+		go pub.runScheduled(ctx, cfg)
 	}
 
 	<-ctx.Done()
