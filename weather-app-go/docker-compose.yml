@@ -1,0 +1,14 @@
+services:
+  weather-bot-go:
+    build: .
+    image: weather-bot-go:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - zulip_stack
+
+networks:
+  zulip_stack:
+    external: true
+    name: zulip_default

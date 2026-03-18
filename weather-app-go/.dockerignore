@@ -1,3 +1,11 @@
-bin/
+.git
+.gitignore
+.env
+.env.local
 .idea/
-README.md
+*.md
+*_test.go
+coverage.out
+coverage.html
+weather-app-go
+weather-bot
