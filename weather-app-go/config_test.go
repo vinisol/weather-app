@@ -65,7 +65,7 @@ func TestLoadConfig_overrides(t *testing.T) {
 		"ENABLE_INTERACTIVE_MODE":     "true",
 		"ZULIP_URL":                   "https://my-zulip/",
 		"ZULIP_ALLOW_INSECURE_TLS":    "true",
-		"ZULIP_HOST_HEADER":           "192.0.2.10",
+		"ZULIP_HOST_HEADER":           "weather.example.com",
 		"ZULIP_BOT_EMAIL":             "mybot@example.com",
 		"ZULIP_BOT_API_KEY":           "my-bot-key",
 		"ZULIP_STREAM":                "alerts",
@@ -95,7 +95,7 @@ func TestLoadConfig_overrides(t *testing.T) {
 	if !cfg.ZulipAllowInsecureTLS {
 		t.Error("ZulipAllowInsecureTLS: want true")
 	}
-	if cfg.ZulipHostHeader != "192.0.2.10" {
+	if cfg.ZulipHostHeader != "weather.example.com" {
 		t.Errorf("ZulipHostHeader: got %q", cfg.ZulipHostHeader)
 	}
 	if cfg.ZulipStream != "alerts" {

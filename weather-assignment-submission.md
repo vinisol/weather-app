@@ -37,16 +37,16 @@ OpenWeatherMap API
 
 ---
 
-## Live Environment
+## Deployment Environment
 
-- **Server**: `192.0.2.10`
-- **User**: `deploy`
-- **Base folder**: `~/weather-deployment-example`
+The live hostname, account, directory layout, and credentials are intentionally
+not recorded in this repository. They must be supplied out of band and stored in
+an ignored `.env` file or a secret manager.
 
 Directory layout:
 
 ```
-~/weather-deployment-example/
+${DEPLOY_ROOT}/
 ├── zulip/                  ← Zulip Docker Compose setup
 └── weather-app-java/       ← Java reference implementation
 ```
@@ -63,10 +63,10 @@ Infrastructure status:
 
 ## Zulip Setup
 
-Zulip runs from `~/weather-deployment-example/zulip`.
+Zulip runs from `${DEPLOY_ROOT}/zulip`.
 
 ```bash
-cd ~/weather-deployment-example/zulip
+cd "$DEPLOY_ROOT/zulip"
 docker compose up -d
 docker compose ps
 docker compose logs -f zulip
@@ -79,12 +79,12 @@ docker compose logs -f zulip
 ### Location
 
 ```
-~/weather-deployment-example/weather-app-java
+${DEPLOY_ROOT}/weather-app-java
 ```
 
 ### Configuration
 
-The app is configured via `~/weather-deployment-example/weather-app-java/.env`:
+The app is configured via `${DEPLOY_ROOT}/weather-app-java/.env`:
 
 ```text
 OPENWEATHER_API_KEY=replace-with-openweather-api-key
@@ -93,8 +93,8 @@ PUBLISH_INTERVAL_SECONDS=300
 ENABLE_SCHEDULED_PUBLISHING=true
 ENABLE_INTERACTIVE_MODE=true
 ZULIP_URL=https://zulip
-ZULIP_ALLOW_INSECURE_TLS=true
-ZULIP_HOST_HEADER=192.0.2.10
+ZULIP_ALLOW_INSECURE_TLS=false
+ZULIP_HOST_HEADER=weather.example.com
 ZULIP_BOT_EMAIL=weather-bot@example.com
 ZULIP_BOT_API_KEY=replace-with-zulip-bot-api-key
 ZULIP_STREAM=weather
@@ -118,7 +118,7 @@ Key variables:
 ### Build and Run
 
 ```bash
-cd ~/weather-deployment-example/weather-app-java
+cd "$DEPLOY_ROOT/weather-app-java"
 docker compose up -d --build
 ```
 
@@ -150,9 +150,8 @@ docker compose up -d --build
 Wait up to 5 minutes (configured interval) and query the last 10 messages in the `weather` stream:
 
 ```bash
-curl -k -u "weather-bot@example.com:replace-with-zulip-bot-api-key" \
-  -H "Host: 192.0.2.10" \
-  "https://localhost/api/v1/messages?anchor=newest&num_before=10&num_after=0&narrow=%5B%7B%22operator%22%3A%22stream%22%2C%22operand%22%3A%22weather%22%7D%2C%7B%22operator%22%3A%22topic%22%2C%22operand%22%3A%22forecast%22%7D%5D"
+curl --user "$ZULIP_BOT_EMAIL" \
+  "$ZULIP_URL/api/v1/messages?anchor=newest&num_before=10&num_after=0&narrow=%5B%7B%22operator%22%3A%22stream%22%2C%22operand%22%3A%22weather%22%7D%2C%7B%22operator%22%3A%22topic%22%2C%22operand%22%3A%22forecast%22%7D%5D"
 ```
 
 ### 2. Trigger interactive mode
@@ -160,9 +159,8 @@ curl -k -u "weather-bot@example.com:replace-with-zulip-bot-api-key" \
 Post a city name as a second user to the `weather` stream:
 
 ```bash
-curl -k -u "tester@example.com:replace-with-test-user-api-key" \
-  -H "Host: 192.0.2.10" \
-  -X POST "https://localhost/api/v1/messages" \
+curl --user "$ZULIP_TEST_USER_EMAIL" \
+  -X POST "$ZULIP_URL/api/v1/messages" \
   --data-urlencode "type=stream" \
   --data-urlencode "to=weather" \
   --data-urlencode "topic=forecast" \
@@ -184,4 +182,6 @@ After both steps you should see:
 
 - The assignment deliverable is the **Go implementation**. The Java app was built first as a reference to validate the behavior, the Zulip setup, and the OpenWeatherMap integration end-to-end before porting to Go.
 - Both the Java reference app and the Go implementation follow the same architecture and use the same `.env` configuration format.
-- The Zulip instance uses a self-signed TLS certificate, which is why `ZULIP_ALLOW_INSECURE_TLS=true` and the `-k` flag are used in curl commands.
+- Keep `ZULIP_ALLOW_INSECURE_TLS=false` when a valid certificate is available.
+  For isolated development environments that use a private CA, trust that CA
+  explicitly instead of embedding server details or disabling verification.

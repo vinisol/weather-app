@@ -25,11 +25,11 @@ weather-app/
 
 ### Java — [`weather-app-java/`](./weather-app-java)
 
-The reference implementation. Fully working and deployed on the assignment server.
+The reference implementation. Fully working and deployable with Docker.
 
 - Built with Java 21 and Maven
 - Uses only the standard library for HTTP — no Spring, no frameworks
-- Runs in Docker, connects to a live Zulip instance
+- Runs in Docker and connects to a configured Zulip instance
 - See [`weather-app-java/README.md`](./weather-app-java/README.md) for setup and deployment instructions
 
 ### Go — [`weather-app-go/`](./weather-app-go)
@@ -40,15 +40,11 @@ A port of the Java implementation to Go. Uses only the Go standard library.
 
 ---
 
-## Live environment
+## Deployment
 
-Both implementations target the same server and Zulip instance:
-
-| | |
-|-|-|
-| **Server** | `192.0.2.10` |
-| **Zulip stream** | `weather` |
-| **Topic** | `forecast` |
+Deployment-specific hostnames, addresses, accounts, and credentials are kept
+outside the repository. Configure them locally through ignored `.env` files or
+your deployment platform's secret manager.
 
 ---
 
@@ -62,5 +58,5 @@ Both implementations share the same environment variable format. See [`weather-a
 
 | Document | Description |
 |----------|-------------|
-| [`test-instructions.md`](./test-instructions.md) | Original assignment brief from the interviewers, including requirements and stretch goals |
-| [`weather-assignment-submission.md`](./weather-assignment-submission.md) | Implementation notes covering what was built, the architecture, the live environment, and how to verify the bot is working |
+| [`test-instructions.md`](./test-instructions.md) | Sanitized assignment requirements and stretch goals |
+| [`weather-assignment-submission.md`](./weather-assignment-submission.md) | Implementation notes, architecture, and safe local verification examples |

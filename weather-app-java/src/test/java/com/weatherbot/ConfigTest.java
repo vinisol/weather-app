@@ -29,7 +29,7 @@ class ConfigTest {
         environment.put("ZULIP_STREAM", "custom-weather");
         environment.put("ZULIP_TOPIC", "daily");
         environment.put("ZULIP_ALLOW_INSECURE_TLS", "true");
-        environment.put("ZULIP_HOST_HEADER", "192.0.2.10");
+        environment.put("ZULIP_HOST_HEADER", "weather.example.com");
         environment.put("ZULIP_URL", "https://zulip/");
 
         Config config = Config.fromMap(environment);
@@ -38,7 +38,7 @@ class ConfigTest {
         assertEquals(600, config.publishInterval().getSeconds());
         assertEquals("custom-weather", config.zulipStream());
         assertEquals("daily", config.zulipTopic());
-        assertEquals("192.0.2.10", config.zulipHostHeader());
+        assertEquals("weather.example.com", config.zulipHostHeader());
         assertEquals(true, config.zulipAllowInsecureTls());
         assertEquals("https://zulip", config.zulipUrl());
     }

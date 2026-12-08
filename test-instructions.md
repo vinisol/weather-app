@@ -2,9 +2,7 @@
 
 ## General Instructions
 Complete as much of the test as you can in the allotted time. Don't worry if you don't get everything working perfectly. We are more interested in the process than we are with the final result.
-You can reach out to us at any time with any questions via email:
-* coordinator-one@example.com
-* coordinator-two@example.com
+For questions, contact the assignment coordinators through the approved recruiting channel.
 
 ## The Test
 1. SSH to the Linux server as the test user using the SSH key that you provided to us
@@ -26,8 +24,7 @@ If you have the time and/or ambition, you can attempt one or more of the followi
 - Instead of having a pre-configured location and time frequency, can you make the program interactive through the Zulip chat? Can you modify the program such that a user can type a location name into a topic in the #weather stream and have the program reply to the user with the weather forecast for that location?
 
 ## Helpful Information
-- Linux server information:
-    - User name: `deploy`
-    - Public IP address: `192.0.2.10`
-    - Private IP address: `192.0.2.11`
-- OpenWeather API key: `replace-with-openweather-api-key`
+- Linux server information is supplied out of band. Do not commit hostnames, IP
+  addresses, usernames, or SSH details to the repository.
+- Supply the OpenWeather credential through the `OPENWEATHER_API_KEY`
+  environment variable. Never commit the actual value.

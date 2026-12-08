@@ -89,7 +89,7 @@ docker compose down && docker compose up -d --build
 
 ---
 
-## Deploy to the assignment server
+## Deploy to a server
 
 ### 1. Copy the project to the server
 
@@ -97,14 +97,14 @@ From your local machine:
 
 ```bash
 rsync -av --exclude target --exclude .idea \
-  weather-app-java/ deploy@192.0.2.10:~/weather-deployment-example/weather-app-java/
+  weather-app-java/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/"
 ```
 
 ### 2. Create `.env` on the server
 
 ```bash
-ssh deploy@192.0.2.10
-cd ~/weather-deployment-example/weather-app-java
+ssh "${DEPLOY_USER}@${DEPLOY_HOST}"
+cd "${DEPLOY_PATH}"
 cat > .env <<'EOF'
 OPENWEATHER_API_KEY=replace-with-openweather-api-key
 WEATHER_LOCATION=Montreal
@@ -112,8 +112,8 @@ PUBLISH_INTERVAL_SECONDS=300
 ENABLE_SCHEDULED_PUBLISHING=true
 ENABLE_INTERACTIVE_MODE=true
 ZULIP_URL=https://zulip
-ZULIP_ALLOW_INSECURE_TLS=true
-ZULIP_HOST_HEADER=192.0.2.10
+ZULIP_ALLOW_INSECURE_TLS=false
+ZULIP_HOST_HEADER=weather.example.com
 ZULIP_BOT_EMAIL=weather-bot@example.com
 ZULIP_BOT_API_KEY=replace-with-zulip-bot-api-key
 ZULIP_STREAM=weather
@@ -139,9 +139,8 @@ Run both checks from the server.
 Wait up to 5 minutes (the configured interval), then query the last 10 messages in the `weather` stream:
 
 ```bash
-curl -k -u "weather-bot@example.com:replace-with-zulip-bot-api-key" \
-  -H "Host: 192.0.2.10" \
-  "https://localhost/api/v1/messages?anchor=newest&num_before=10&num_after=0&narrow=%5B%7B%22operator%22%3A%22stream%22%2C%22operand%22%3A%22weather%22%7D%2C%7B%22operator%22%3A%22topic%22%2C%22operand%22%3A%22forecast%22%7D%5D"
+curl --user "$ZULIP_BOT_EMAIL" \
+  "$ZULIP_URL/api/v1/messages?anchor=newest&num_before=10&num_after=0&narrow=%5B%7B%22operator%22%3A%22stream%22%2C%22operand%22%3A%22weather%22%7D%2C%7B%22operator%22%3A%22topic%22%2C%22operand%22%3A%22forecast%22%7D%5D"
 ```
 
 Expected: a message from the bot with a forecast for Montreal.
@@ -151,9 +150,8 @@ Expected: a message from the bot with a forecast for Montreal.
 Post a city name as a different user:
 
 ```bash
-curl -k -u "tester@example.com:replace-with-test-user-api-key" \
-  -H "Host: 192.0.2.10" \
-  -X POST "https://localhost/api/v1/messages" \
+curl --user "$ZULIP_TEST_USER_EMAIL" \
+  -X POST "$ZULIP_URL/api/v1/messages" \
   --data-urlencode "type=stream" \
   --data-urlencode "to=weather" \
   --data-urlencode "topic=forecast" \
